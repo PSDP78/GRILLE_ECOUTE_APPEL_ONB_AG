@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Application Formation PRO</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<style>
+body{font-family:Arial;margin:0;background:linear-gradient(135deg,#1abc9c,#2ecc71)}
+.screen{display:none;padding:20px}
+.active{display:block}
+.container{max-width:1100px;margin:auto;background:white;padding:25px;border-radius:12px}
+button{padding:10px 20px;margin:10px;border:none;border-radius:6px;background:#27ae60;color:white;font-size:16px;cursor:pointer}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #ddd;padding:12px;vertical-align:top}
+th{background:#27ae60;color:white}
+td[contenteditable]{min-height:80px}
+textarea{width:100%;min-height:120px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<div id="screen1" class="screen active">
+<div class="container">
+<h2>Avez-vous identifié toutes les étapes de l'appel ?</h2>
+<label><input type="radio" name="q" value="oui"> Oui</label>
+<label><input type="radio" name="q" value="non"> Non</label>
+<div id="commentBox" style="display:none">
+<textarea id="comment" placeholder="Ajoutez vos commentaires..."></textarea>
+</div>
+<button onclick="nextScreen()">Suivant</button>
+</div>
+</div>
+
+<div id="screen2" class="screen">
+<div class="container">
+<h2>Analyse de l'appel</h2>
+
+<table id="tableData">
+<tr>
+<th>Thématiques</th>
+<th>Points forts</th>
+<th>Axes d'amélioration</th>
+<th>Préconisations</th>
+</tr>
+
+<tr><td>Accueil et mise en confiance</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Clarté et structure du discours</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Gestion du temps et rythme</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Écoute active et reformulation</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Proactivité et anticipation</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Annonce des objectifs</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Transitions entre les étapes</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Explication des fonctionnalités</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Valorisation des bénéfices</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+<tr><td>Clôture et projection</td><td contenteditable="true"></td><td contenteditable="true"></td><td contenteditable="true"></td></tr>
+</table>
+
+<button onclick="prevScreen()">Retour</button>
+<button onclick="exportPDF()">Exporter PDF PRO</button>
+</div>
+</div>
+
+<script>
+const radios=document.querySelectorAll('input[name="q"]');
+radios.forEach(r=>{
+ r.addEventListener('change',()=>{
+  document.getElementById('commentBox').style.display = r.value==='non' ? 'block':'none';
+ });
+});
+
+function nextScreen(){
+ document.getElementById('screen1').classList.remove('active');
+ document.getElementById('screen2').classList.add('active');
+}
+
+function prevScreen(){
+ document.getElementById('screen2').classList.remove('active');
+ document.getElementById('screen1').classList.add('active');
+}
+
+function exportPDF(){
+ const { jsPDF } = window.jspdf;
+ const doc = new jsPDF();
+
+ // PAGE 1
+ doc.setFontSize(14);
+ doc.text("ANALYSE DE L'APPEL",10,15);
+
+ let answer=document.querySelector('input[name="q"]:checked');
+ doc.setFontSize(11);
+ doc.text("Réponse : " + (answer?answer.value:"Non renseigné"),10,30);
+
+ if(answer && answer.value==='non'){
+   doc.text("Commentaires :",10,40);
+   doc.text(document.getElementById('comment').value,10,50,{maxWidth:180});
+ }
+
+ // PAGE 2 TABLE STRUCTUREE
+ doc.addPage();
+
+ let table = document.getElementById("tableData");
+ let headers = [];
+ let rows = [];
+
+ let ths = table.querySelectorAll("tr:first-child th");
+ ths.forEach(th => headers.push(th.innerText));
+
+ let trs = table.querySelectorAll("tr:not(:first-child)");
+ trs.forEach(tr=>{
+   let row=[];
+   tr.querySelectorAll("td").forEach(td=>{
+     row.push(td.innerText);
+   });
+   rows.push(row);
+ });
+
+ doc.autoTable({
+   head:[headers],
+   body:rows,
+   startY:20,
+   theme:'grid',
+   styles:{fontSize:8,cellPadding:3},
+   headStyles:{fillColor:[39,174,96]}
+ });
+
+ doc.save("Analyse_Appel_PRO.pdf");
+}
+</script>
+
+</body>
+</html>
